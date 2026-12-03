@@ -193,6 +193,7 @@ func (api *API) request(ctx context.Context, method, uri string, body io.Reader)
 
 	req.Header.Set("User-Agent", api.UserAgent)
 	req.Header.Set("X-Auth-Token", api.Token)
+	req.Header.Set("Cache-Control", "no-cache")
 	if body != nil {
 		req.Header.Set("Content-Type", "application/json")
 	}
