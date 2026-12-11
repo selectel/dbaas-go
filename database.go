@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+
+	"github.com/google/uuid"
 )
 
 // Database is the API response for the databases.
@@ -71,6 +73,10 @@ func (api *API) Databases(ctx context.Context, params *DatabaseQueryParams) ([]D
 
 // Database returns a database based on the ID.
 func (api *API) Database(ctx context.Context, databaseID string) (Database, error) {
+	if err := uuid.Validate(databaseID); err != nil {
+		return Database{}, fmt.Errorf("validate database id: %w", err)
+	}
+
 	uri := fmt.Sprintf("%s/%s", DatabasesURI, databaseID)
 
 	resp, err := api.makeRequest(ctx, http.MethodGet, uri, nil)
@@ -119,6 +125,10 @@ func (api *API) CreateDatabase(ctx context.Context, opts DatabaseCreateOpts) (Da
 
 // UpdateDatabase updates an existing database.
 func (api *API) UpdateDatabase(ctx context.Context, databaseID string, opts DatabaseUpdateOpts) (Database, error) {
+	if err := uuid.Validate(databaseID); err != nil {
+		return Database{}, fmt.Errorf("validate database id: %w", err)
+	}
+
 	uri := fmt.Sprintf("%s/%s", DatabasesURI, databaseID)
 	updateDatabaseOpts := struct {
 		Database DatabaseUpdateOpts `json:"database"`
@@ -148,6 +158,10 @@ func (api *API) UpdateDatabase(ctx context.Context, databaseID string, opts Data
 
 // DeleteDatabase deletes an existing database.
 func (api *API) DeleteDatabase(ctx context.Context, databaseID string) error {
+	if err := uuid.Validate(databaseID); err != nil {
+		return fmt.Errorf("validate database id: %w", err)
+	}
+
 	uri := fmt.Sprintf("%s/%s", DatabasesURI, databaseID)
 
 	_, err := api.makeRequest(ctx, http.MethodDelete, uri, nil)
